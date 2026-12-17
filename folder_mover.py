@@ -47,6 +47,15 @@ try:  # 画像プレビュー用 (任意)。無ければ PNG/GIF のみプレビ
 except Exception:  # noqa: BLE001
     HAS_PIL = False
 
+try:  # SVGプレビュー用 (任意)
+    from svglib.svglib import svg2rlg
+    from reportlab.graphics import renderPM
+    HAS_SVGLIB = True
+except Exception:  # noqa: BLE001
+    HAS_SVGLIB = False
+
+_svg_preview_enabled = False
+
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(APP_DIR, "folder_mover_config.json")
 MAX_PANES = 4
@@ -87,6 +96,8 @@ EN = {
     "設定": "Settings", "表示": "Display",
     "不可視ファイル (隠しファイル) を表示する": "Show hidden files",
     "ファイル左側のアイコンを表示する": "Show icons next to file names",
+    "SVG ファイルのプレビューを表示する (svglib 必須)": "Show SVG file previews (requires svglib)",
+    "svglib が見つかりません。pip install svglib reportlab でインストールしてください。": "svglib not found. Install it with: pip install svglib reportlab",
     "文字の大きさ": "Font size", "言語": "Language",
     "起動時・画面を増やしたときに開くフォルダ": "Folder to open at startup or when adding a pane",
     "空欄の場合は前回終了時のフォルダ (無ければ {home}) を開きます":
@@ -112,6 +123,7 @@ DEFAULT_SETTINGS = {
     "view_mode": "details",   # "details"=エクスプローラー風 / "list"=リスト(名前のみ) / "tiles"=タイル
     "tile_size": "medium",    # タイルの大きさ small / medium / large
     "show_icons": True,       # 左側のアイコン
+    "svg_preview": False,     # SVGプレビュー (svglib が必要)
     "start_paths": ["", "", "", ""],  # 画面1〜4の起動時フォルダ (空欄=前回終了時のフォルダ)
     "language": "ja",         # 表示言語 ja / en
 }
@@ -407,6 +419,8 @@ def can_preview(name, size, attrs):
     if attrs & CLOUD_ATTRS:
         return False  # クラウドのみのファイルは読まない (ダウンロード防止)
     ext = os.path.splitext(name)[1].lower()
+    if ext == ".svg":
+        return HAS_SVGLIB and _svg_preview_enabled and 0 < size <= PREVIEW_MAX_BYTES
     if HAS_PIL:
         return ext in PREVIEW_EXTS_PIL and 0 < size <= PREVIEW_MAX_BYTES
     return ext in PREVIEW_EXTS_TK and 0 < size <= PREVIEW_MAX_BYTES_TK
@@ -502,15 +516,21 @@ class ThumbService:
                 return im
             except Exception:  # noqa: BLE001
                 pass
-        im = Image.open(path)
-        try:
-            im.draft("RGB", (px * 2, px * 2))  # JPEG は縮小しながら読む (高速)
-        except Exception:  # noqa: BLE001
-            pass
-        try:
-            im = ImageOps.exif_transpose(im)  # スマホ写真の向きを補正
-        except Exception:  # noqa: BLE001
-            pass
+        if path.lower().endswith(".svg"):
+            drawing = svg2rlg(path)
+            if drawing is None:
+                raise ValueError("svg2rlg returned None")
+            im = renderPM.drawToPIL(drawing)
+        else:
+            im = Image.open(path)
+            try:
+                im.draft("RGB", (px * 2, px * 2))  # JPEG は縮小しながら読む (高速)
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                im = ImageOps.exif_transpose(im)  # スマホ写真の向きを補正
+            except Exception:  # noqa: BLE001
+                pass
         resample = getattr(getattr(Image, "Resampling", Image), "BICUBIC")
         im.thumbnail((px, px), resample)
         if im.mode in ("RGBA", "LA", "P", "PA"):
@@ -2086,10 +2106,11 @@ class App(tk.Tk):
             pass
 
     def apply_settings(self, new):
-        global LANG
+        global LANG, _svg_preview_enabled
         lang_changed = "language" in new and new["language"] != self.settings.get("language")
         self.settings.update(new)
         LANG = self.settings.get("language", "ja")
+        _svg_preview_enabled = self.settings.get("svg_preview", False)
         self.apply_appearance()
         if lang_changed:
             self.rebuild_ui()   # 文言を切り替えるため画面を作り直す (開いているフォルダはそのまま)
@@ -2126,6 +2147,7 @@ class App(tk.Tk):
 
         v_hidden = tk.BooleanVar(value=self.settings["show_hidden"])
         v_icons = tk.BooleanVar(value=self.settings["show_icons"])
+        v_svg = tk.BooleanVar(value=self.settings.get("svg_preview", False))
         v_size = tk.StringVar(value=str(self.settings["font_size"]))
         langs = (("ja", "日本語"), ("en", "English"))
         v_lang = tk.StringVar(value=dict(langs).get(self.settings.get("language", "ja"), "日本語"))
@@ -2142,6 +2164,13 @@ class App(tk.Tk):
         r += 1
         ttk.Checkbutton(frm, text=_("ファイル左側のアイコンを表示する"), variable=v_icons).grid(
             row=r, column=0, columnspan=3, sticky="w", pady=2)
+        r += 1
+        svg_cb = ttk.Checkbutton(frm, text=_("SVG ファイルのプレビューを表示する (svglib 必須)"), variable=v_svg)
+        svg_cb.grid(row=r, column=0, columnspan=3, sticky="w", pady=2)
+        if not HAS_SVGLIB:
+            svg_cb.state(["disabled"])
+            ttk.Label(frm, text=_("svglib が見つかりません。pip install svglib reportlab でインストールしてください。"),
+                      style="Muted.TLabel").grid(row=r, column=0, columnspan=3, sticky="w", padx=(20, 0))
         r += 1
         ttk.Separator(frm).grid(row=r, column=0, columnspan=3, sticky="ew", pady=14)
         r += 1
@@ -2201,6 +2230,7 @@ class App(tk.Tk):
             except ValueError:
                 size = DEFAULT_SETTINGS["font_size"]
             return {"show_hidden": v_hidden.get(), "font_size": size, "show_icons": v_icons.get(),
+                    "svg_preview": v_svg.get(),
                     "language": lang, "start_paths": [v.get().strip().strip('"') for v in v_starts]}
 
         def validate():
@@ -2232,6 +2262,7 @@ class App(tk.Tk):
         def reset():
             v_hidden.set(DEFAULT_SETTINGS["show_hidden"])
             v_icons.set(DEFAULT_SETTINGS["show_icons"])
+            v_svg.set(DEFAULT_SETTINGS["svg_preview"])
             v_size.set(str(DEFAULT_SETTINGS["font_size"]))
             for v in v_starts:
                 v.set("")
