@@ -21,7 +21,7 @@ Folder Mover - 軽量・分割表示ファイラー (Python / Tkinter, 標準ラ
   Tab                    : 次の画面へ
   Ctrl+A                 : 全選択
   Ctrl+,                 : 設定
-  (表示の切替 詳細/リスト/タイル は上部のボタン)
+  (表示の切替 リスト/タイル は上部のボタン)
 """
 import faulthandler
 import hashlib
@@ -64,7 +64,7 @@ EN = {
     "フォルダがありません": "Folder not found",
     "開けません": "Cannot open",
     # 上部・サイドバー
-    "{n}画面": "{n}-pane", "詳細": "Details", "リスト": "List", "タイル": "Tiles",
+    "{n}画面": "{n}-pane", "リスト": "List", "タイル": "Tiles",
     "小": "S", "中": "M", "大": "L", "⚙ 設定": "⚙ Settings",
     "ドライブ": "Drives", "お気に入り": "Favorites", "＋ 追加": "＋ Add", "削除": "Remove",
     # 右クリック
@@ -108,7 +108,7 @@ def _(text):
 DEFAULT_SETTINGS = {
     "show_hidden": False,     # 不可視ファイルを表示
     "font_size": 10,          # 文字の大きさ
-    "view_mode": "details",   # "details"=エクスプローラー風 / "list"=リスト(名前のみ) / "tiles"=タイル
+    "view_mode": "details",   # "details"=リスト表示 / "tiles"=タイル
     "tile_size": "medium",    # タイルの大きさ small / medium / large
     "start_paths": ["", "", "", ""],  # 画面1〜4の起動時フォルダ (空欄=前回終了時のフォルダ)
     "language": "ja",         # 表示言語 ja / en
@@ -1190,11 +1190,6 @@ class Pane(tk.Frame):
         if width <= 1:
             width = 600
         self._fit_width = self.tree.winfo_width()
-        if self.app.settings["view_mode"] == "list":
-            if self.tree["displaycolumns"] != ():
-                self.tree["displaycolumns"] = ()
-            self.tree.column("#0", width=max(100, width - 8), stretch=True)
-            return
         f = tkfont.nametofont("TkDefaultFont")
         cw = f.measure("0")
         want = {  # 文字幅を基準にした列の幅
@@ -1472,7 +1467,7 @@ class App(tk.Tk):
             self.settings["language"] = "ja"
         global LANG
         LANG = self.settings["language"]
-        if self.settings.get("view_mode") not in ("details", "list", "tiles"):
+        if self.settings.get("view_mode") not in ("details", "tiles"):
             self.settings["view_mode"] = "details"
         if self.settings.get("tile_size") not in THUMB_SIZES:
             self.settings["tile_size"] = "medium"
@@ -1585,7 +1580,7 @@ class App(tk.Tk):
         vseg = ttk.Frame(bar, style="Side.TFrame", padding=2)
         vseg.pack(side="left", padx=(16, 0))
         self.view_var = tk.StringVar(value=self.settings["view_mode"])
-        for val, lab in (("details", "詳細"), ("list", "リスト"), ("tiles", "タイル")):
+        for val, lab in (("details", "リスト"), ("tiles", "タイル")):
             ttk.Radiobutton(vseg, text=_(lab), value=val, variable=self.view_var, style="Seg.Toolbutton",
                             command=lambda: self.set_view(self.view_var.get())).pack(side="left")
         # タイルの大きさ (タイル表示のときだけ表示)
