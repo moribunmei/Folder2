@@ -86,7 +86,6 @@ EN = {
     # 設定
     "設定": "Settings", "表示": "Display",
     "不可視ファイル (隠しファイル) を表示する": "Show hidden files",
-    "ファイル左側のアイコンを表示する": "Show icons next to file names",
     "文字の大きさ": "Font size", "言語": "Language",
     "起動時・画面を増やしたときに開くフォルダ": "Folder to open at startup or when adding a pane",
     "空欄の場合は前回終了時のフォルダ (無ければ {home}) を開きます":
@@ -111,7 +110,6 @@ DEFAULT_SETTINGS = {
     "font_size": 10,          # 文字の大きさ
     "view_mode": "details",   # "details"=エクスプローラー風 / "list"=リスト(名前のみ) / "tiles"=タイル
     "tile_size": "medium",    # タイルの大きさ small / medium / large
-    "show_icons": True,       # 左側のアイコン
     "start_paths": ["", "", "", ""],  # 画面1〜4の起動時フォルダ (空欄=前回終了時のフォルダ)
     "language": "ja",         # 表示言語 ja / en
 }
@@ -1131,7 +1129,7 @@ class Pane(tk.Frame):
         }[k]
         dirs = sorted((r for r in rows if r[1]), key=keyf, reverse=self.sort_rev)
         files = sorted((r for r in rows if not r[1]), key=keyf, reverse=self.sort_rev)
-        icons = self.app.icons if cfg["show_icons"] else None
+        icons = self.app.icons
         if self.is_tiles:
             self.tiles.set_items(dirs + files, new_folder)
         for name, is_dir, size, mt, _attrs in ([] if self.is_tiles else dirs + files):
@@ -1882,11 +1880,9 @@ class App(tk.Tk):
             row = tk.Frame(g, bg=C["select"], width=width, height=row_h)
             row.pack_propagate(False)
             row.pack(fill="x")
-            kw = {}
-            if self.settings.get("show_icons", True):
-                icon = self.icons["dir"] if os.path.isdir(p) else self.icons[file_group(name)]
-                self._ghost_refs.append(icon)
-                kw = {"image": icon, "compound": "left"}
+            icon = self.icons["dir"] if os.path.isdir(p) else self.icons[file_group(name)]
+            self._ghost_refs.append(icon)
+            kw = {"image": icon, "compound": "left"}
             tk.Label(row, text=name, bg=C["select"], fg=C["text"], font=f, anchor="w",
                      padx=10, **kw).pack(fill="both", expand=True)
         if len(items) > len(shown):
@@ -2125,7 +2121,6 @@ class App(tk.Tk):
         frm.pack(fill="both", expand=True)
 
         v_hidden = tk.BooleanVar(value=self.settings["show_hidden"])
-        v_icons = tk.BooleanVar(value=self.settings["show_icons"])
         v_size = tk.StringVar(value=str(self.settings["font_size"]))
         langs = (("ja", "日本語"), ("en", "English"))
         v_lang = tk.StringVar(value=dict(langs).get(self.settings.get("language", "ja"), "日本語"))
@@ -2138,9 +2133,6 @@ class App(tk.Tk):
         ttk.Label(frm, text=_("表示"), style="Muted.TLabel").grid(row=r, column=0, sticky="w", pady=(0, 4))
         r += 1
         ttk.Checkbutton(frm, text=_("不可視ファイル (隠しファイル) を表示する"), variable=v_hidden).grid(
-            row=r, column=0, columnspan=3, sticky="w", pady=2)
-        r += 1
-        ttk.Checkbutton(frm, text=_("ファイル左側のアイコンを表示する"), variable=v_icons).grid(
             row=r, column=0, columnspan=3, sticky="w", pady=2)
         r += 1
         ttk.Separator(frm).grid(row=r, column=0, columnspan=3, sticky="ew", pady=14)
@@ -2200,7 +2192,7 @@ class App(tk.Tk):
                 size = min(24, max(8, int(v_size.get())))
             except ValueError:
                 size = DEFAULT_SETTINGS["font_size"]
-            return {"show_hidden": v_hidden.get(), "font_size": size, "show_icons": v_icons.get(),
+            return {"show_hidden": v_hidden.get(), "font_size": size,
                     "language": lang, "start_paths": [v.get().strip().strip('"') for v in v_starts]}
 
         def validate():
@@ -2231,7 +2223,6 @@ class App(tk.Tk):
 
         def reset():
             v_hidden.set(DEFAULT_SETTINGS["show_hidden"])
-            v_icons.set(DEFAULT_SETTINGS["show_icons"])
             v_size.set(str(DEFAULT_SETTINGS["font_size"]))
             for v in v_starts:
                 v.set("")
