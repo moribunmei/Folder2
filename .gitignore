@@ -1,0 +1,13 @@
+# サムネイルキャッシュ
+thumb_cache/
+
+# エラーログ
+folder_mover_error.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 設定ファイル（個人の設定が含まれるため任意）
+# folder_mover_config.json
