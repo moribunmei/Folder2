@@ -1,11 +1,18 @@
-# タグ (v1.0.0 など) を push すると、Windows 用 exe 版と Python 版の ZIP を作って Releases に置く。
-# 手動で動かす (Actions タブ → Run workflow) と、ZIP は Actions の成果物としてだけ保存される。
+# Windows 用 exe 版と Python 版の ZIP を作る。
+# - Actions タブ → Build and release → Run workflow で、version に v1.0.1 などを入れて実行すると、
+#   そのタグと Releases を作って ZIP を置く (version を空にすると、ZIP は Actions の成果物にだけ保存)。
+# - タグ (v* ) を push した場合も、同じように Releases に置く。
 name: Build and release
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "リリースするバージョン (例: v1.0.1)。空ならビルドのみ"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -70,9 +77,20 @@ jobs:
           name: Folder2-packages
           path: out/*.zip
 
-      - name: Publish release
+      - name: Publish release (tag push)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: out/*.zip
           generate_release_notes: true
+
+      - name: Publish release (manual run with version)
+        if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Folder 2 ${{ inputs.version }}
+          files: out/*.zip
+          generate_release_notes: true
+          make_latest: true
