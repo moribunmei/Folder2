@@ -37,11 +37,43 @@ import subprocess
 import sys
 import threading
 import time
-import tkinter as tk
-import traceback
-from collections import OrderedDict, deque
-from tkinter import font as tkfont
-from tkinter import filedialog, messagebox, simpledialog, ttk
+
+
+def _relaunch_without_console():
+    """folder2.py をダブルクリックして python.exe (黒い画面つき) で起動されたら、
+    黒い画面の出ない pythonw.exe で起動し直す。成功したら True。
+    黒い画面のまま使いたいとき (エラーを見たいときなど) は --console を付けて起動する。"""
+    if os.name != "nt" or getattr(sys, "frozen", False) or "--console" in sys.argv:
+        return False
+    if os.path.basename(sys.executable).lower() != "python.exe":
+        return False
+    try:
+        import ctypes
+        if not ctypes.windll.kernel32.GetConsoleWindow():
+            return False
+    except Exception:  # noqa: BLE001
+        return False
+    pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+    if not os.path.isfile(pyw):
+        return False
+    try:
+        DETACHED_PROCESS, CREATE_NEW_PROCESS_GROUP = 0x00000008, 0x00000200
+        subprocess.Popen([pyw, os.path.abspath(__file__)] + sys.argv[1:],
+                         cwd=os.path.dirname(os.path.abspath(__file__)),
+                         creationflags=DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP, close_fds=True)
+    except OSError:
+        return False
+    return True
+
+
+if __name__ == "__main__" and _relaunch_without_console():
+    sys.exit(0)
+
+import tkinter as tk  # noqa: E402
+import traceback  # noqa: E402
+from collections import OrderedDict, deque  # noqa: E402
+from tkinter import font as tkfont  # noqa: E402
+from tkinter import filedialog, messagebox, simpledialog, ttk  # noqa: E402
 
 # ---- アプリの外 (チャット・メール等) へのドラッグ用 (任意: pywin32 が必要。Windows のみ)
 OLE_DRAG = False
@@ -200,7 +232,7 @@ try:  # 画像プレビュー用 (任意)。無ければ PNG/GIF のみプレビ
 except Exception:  # noqa: BLE001
     HAS_PIL = False
 
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.1.2"
 
 
 def _app_data_dir():
