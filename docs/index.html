@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folder2 — 軽い分割表示ファイラー</title>
+<meta name="description" content="エクスプローラーより、ずっと軽い。Windows 用の無料の分割表示ファイラー Folder2。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@500;700&display=swap">
+<style>
+body{margin:0;background:#FAF8F3}
+[id]{scroll-margin-top:84px}
+@media (max-width:640px){header{position:static!important}}
+a{color:#3F5F80}a:hover{color:#2C4560}
+.kbd{font-family:Inter,'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;padding:3px 9px;border:1px solid #D9D5CB;border-bottom-width:2px;border-radius:6px;background:#FFFFFF;color:#22262B;white-space:nowrap}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;border:1px solid #E5E2DA;border-radius:14px;background:#FFFFFF}
+.t th,.t td{border-bottom:1px solid #EEEBE4;padding:14px 18px;text-align:left;font-size:15px;line-height:1.6;color:#22262B;vertical-align:top}
+.t thead th{background:#F3F0E9;font-size:13px;font-weight:700;color:#5F6670}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+<div style="font-family: 'Noto Sans JP', Inter, system-ui, sans-serif; color: #22262B; background: #FAF8F3; min-height: 100vh">
+
+<header style="position: sticky; top: 0; z-index: 5; background: rgba(250,248,243,0.94); border-bottom: 1px solid #E5E2DA">
+<nav aria-label="メインメニュー" style="max-width: 1180px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #22262B">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><rect x="1" y="5" width="12" height="20" rx="3" fill="none" stroke="#4C6A8A" stroke-width="2"/><rect x="17" y="5" width="12" height="20" rx="3" fill="#4C6A8A"/><path d="M9 15h11m-3-3 3 3-3 3" fill="none" stroke="#FAF8F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span style="font-family: Inter, 'Noto Sans JP', sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em">Folder2</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 22px; flex: 1 1 auto; font-size: 14px">
+<a href="#features" style="text-decoration: none; color: #4A5058">特長</a>
+<a href="#screens" style="text-decoration: none; color: #4A5058">画面</a>
+<a href="#download" style="text-decoration: none; color: #4A5058">ダウンロード</a>
+<a href="#install" style="text-decoration: none; color: #4A5058">インストール</a>
+<a href="#story" style="text-decoration: none; color: #4A5058">制作の経緯</a>
+<a href="#changelog" style="text-decoration: none; color: #4A5058">更新履歴</a>
+</div>
+<a href="#download" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #4C6A8A; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px">ダウンロード</a>
+</nav>
+</header>
+
+<main id="top">
+<section style="max-width: 1180px; margin: 0 auto; padding: 72px 24px 40px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 470px; min-width: 0">
+<p style="margin: 0 0 18px; display: inline-block; padding: 6px 12px; border-radius: 999px; background: #E9EEF2; color: #3F5F80; font-size: 13px; font-weight: 700">Windows 用・無料のファイラー</p>
+<h1 style="margin: 0; font-size: clamp(28px, 6.4vw, 46px); line-height: 1.25; font-weight: 900; letter-spacing: -0.02em"><span style="white-space: nowrap">エクスプローラーより、</span><br>ずっと軽い。</h1>
+<p style="margin: 22px 0 0; font-size: 18px; line-height: 1.8; color: #4A5058">名前・サイズ・更新日時だけを読む、分割表示のファイラーです。最大4画面を並べて、ドラッグひとつでフォルダ間を移動。写真はタイル表示でプレビューでき、チャットやメールへの添付もアプリから直接できます。</p>
+<div style="margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://github.com/moribunmei/Folder2/releases/latest/download/Folder2-windows.zip" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 12px; background: #4C6A8A; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Windows 版をダウンロード</a>
+<a href="#download" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 12px; border: 1px solid #D9D5CB; background: #FFFFFF; color: #22262B; text-decoration: none; font-weight: 700; font-size: 16px">Python 版・そのほか</a>
+</div>
+<p style="margin: 18px 0 0; font-size: 13px; color: #5F6670">Windows 10 / 11 ・ exe 版は Python 不要 ・ 通信なし ・ 無料</p>
+</div>
+<div style="flex: 1 1 520px; min-width: 0">
+<img src="images/tiles.png" alt="Folder2 の画面。左に写真のタイル表示、右に仕事フォルダのファイル一覧" style="display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #E5E2DA; box-shadow: 0 18px 40px rgba(34,38,43,0.10)">
+</div>
+</section>
+
+<section aria-labelledby="why" style="max-width: 1180px; margin: 0 auto; padding: 56px 24px">
+<h2 id="why" style="margin: 0; font-size: 32px; font-weight: 900">なぜ軽いのか</h2>
+<p style="margin: 12px 0 0; font-size: 16px; line-height: 1.8; color: #4A5058; max-width: 760px">エクスプローラーが重いのは、フォルダを開くたびに多くの仕事をしているからです。Folder2 は、移動に必要なものだけを読みます。</p>
+<div style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<p style="margin: 0; font-size: 13px; font-weight: 700; color: #5F6670">エクスプローラー</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.7">ファイルごとにアイコンやサムネイルを生成</p>
+<p style="margin: 16px 0 0; font-size: 13px; font-weight: 700; color: #3F5F80">Folder2</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.7">自前の軽いアイコンだけ。写真のプレビューはタイル表示のときだけ、裏で読み込み</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<p style="margin: 0; font-size: 13px; font-weight: 700; color: #5F6670">エクスプローラー</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.7">クラウドや圧縮ソフトなどのシェル拡張が、開くたびに割り込む</p>
+<p style="margin: 16px 0 0; font-size: 13px; font-weight: 700; color: #3F5F80">Folder2</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.7">シェル拡張を一切読み込まない</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<p style="margin: 0; font-size: 13px; font-weight: 700; color: #5F6670">エクスプローラー</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.7">撮影情報や動画の長さなど、詳しい情報まで読む</p>
+<p style="margin: 16px 0 0; font-size: 13px; font-weight: 700; color: #3F5F80">Folder2</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.7">名前・サイズ・更新日時・種類だけ。1,500 ファイルのフォルダも約 0.02 秒で開く（開発時の計測）</p>
+</div>
+</div>
+</section>
+
+<section id="features" aria-labelledby="features-h" style="max-width: 1180px; margin: 0 auto; padding: 56px 24px">
+<h2 id="features-h" style="margin: 0; font-size: 32px; font-weight: 900">できること</h2>
+<div style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">1〜4画面の分割表示</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">画面ごとに別のフォルダを開いて並べられます。ウィンドウの大きさに合わせて、画面と列の幅が自動で変わります。</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12m-4-4 4 4-4 4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">ドラッグで移動</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">ほかの画面やお気に入りに落とすと移動、Ctrl を押しながらならコピー。落とし先の枠と点線のブロックで、入る場所がひと目で分かります。</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6" stroke-linecap="round"/><circle cx="16" cy="8.5" r="1.6"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">リスト／タイル表示</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">タイル表示では写真をプレビュー。そのほかのファイルは PDF・XLSX・PPTX などの拡張子入りアイコンで見分けられます。</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9l-5 3z"/><path d="M14 9h7m-3-3 3 3-3 3"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">チャット・メールへ添付</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">ファイルをウィンドウの外へドラッグすると、Teams や Slack、Outlook などにそのまま添付できます。元のファイルはそのまま残ります。</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 16M8 16.5 20 8"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">エクスプローラーからキリトリ</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">デスクトップやエクスプローラーのファイルを落とすと、そのフォルダへ移動します。フォルダの上に落とせば、その中へ。</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.8z"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">お気に入りと起動フォルダ</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">よく使うフォルダを左側に登録。起動時は、画面ごとに指定したフォルダか、前回終了時のフォルダを開きます。</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2m-2.5 0c.5 3 2.5 6 5.5 7.5M10 5c-.5 3-3 6.5-6 8M13 20l4-9 4 9m-6.8-3h5.6"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">日本語／English</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">設定画面で表示言語を切り替えられます。開いているフォルダはそのまま、その場で切り替わります。</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">安全な作り</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">ネットに通信しない、削除機能を持たない、同じ名前のファイルは上書きせず「名前 (1)」に。中身はテキストなので誰でも確認できます。</p>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4C6A8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>
+<h3 style="margin: 14px 0 0; font-size: 19px; font-weight: 700">いつも最新の一覧</h3>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">フォルダにファイルが増えると、開いたままの画面にも1〜2秒で出てきます。撮ったばかりのスクリーンショットもすぐ。F5 で手動の更新も。</p>
+</div>
+</div>
+</section>
+
+<section id="screens" aria-labelledby="screens-h" style="max-width: 1180px; margin: 0 auto; padding: 56px 24px">
+<h2 id="screens-h" style="margin: 0; font-size: 32px; font-weight: 900">画面</h2>
+<div style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 28px">
+<figure style="margin: 0">
+<img src="images/drag.png" alt="写真2枚を右の画面へドラッグしている様子。半透明のカードと点線のブロックが表示されている" style="display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #E5E2DA">
+<figcaption style="margin-top: 12px; font-size: 15px; line-height: 1.7; color: #4A5058"><strong style="color: #22262B">ドラッグ中</strong>　つかんだファイルが半透明のカードでついてきて、入る場所に点線のブロックが出ます。</figcaption>
+</figure>
+<figure style="margin: 0">
+<img src="images/list.png" alt="2画面のリスト表示。左に仕事フォルダ、右に共有フォルダ" style="display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #E5E2DA">
+<figcaption style="margin-top: 12px; font-size: 15px; line-height: 1.7; color: #4A5058"><strong style="color: #22262B">リスト表示</strong>　名前・更新日時・種類・サイズの4列。Excel は緑、PowerPoint は赤で見分けられます。</figcaption>
+</figure>
+<figure style="margin: 0">
+<img src="images/four.png" alt="4画面に分割し、それぞれ別のフォルダを開いた画面" style="display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #E5E2DA">
+<figcaption style="margin-top: 12px; font-size: 15px; line-height: 1.7; color: #4A5058"><strong style="color: #22262B">4画面</strong>　よく行き来するフォルダを並べたまま作業できます。</figcaption>
+</figure>
+<figure style="margin: 0">
+<img src="images/settings.png" alt="設定画面。隠しファイル、文字の大きさ、言語、起動時のフォルダを設定できる" style="display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #E5E2DA">
+<figcaption style="margin-top: 12px; font-size: 15px; line-height: 1.7; color: #4A5058"><strong style="color: #22262B">設定</strong>　隠しファイル、文字の大きさ、言語、画面ごとの起動フォルダ。</figcaption>
+</figure>
+</div>
+</section>
+
+<section id="download" aria-labelledby="download-h" style="max-width: 1180px; margin: 0 auto; padding: 56px 24px">
+<h2 id="download-h" style="margin: 0; font-size: 32px; font-weight: 900">ダウンロード</h2>
+<p style="margin: 12px 0 0; font-size: 16px; line-height: 1.8; color: #4A5058">2種類から選べます。迷ったら Windows 版をどうぞ。どちらも無料で、中身の機能は同じです。</p>
+<div style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px">
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 16px; padding: 30px; display: flex; flex-direction: column; gap: 14px; border: 2px solid #4C6A8A">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><h3 style="margin: 0; font-size: 22px; font-weight: 900">Windows 版（exe）</h3><span style="padding: 4px 10px; border-radius: 999px; background: #4C6A8A; color: #FFFFFF; font-size: 12px; font-weight: 700">おすすめ</span></div>
+<ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.85">
+<li>Python のインストールは不要</li>
+<li>写真プレビューと、チャット・メールへのドラッグに必要な部品も同梱</li>
+<li>ZIP は約 23 MB。展開して <code style="font-family: Consolas, monospace; background: #F3F0E9; padding: 2px 6px; border-radius: 5px">Folder2.exe</code> をダブルクリックするだけ</li>
+</ul>
+<a href="https://github.com/moribunmei/Folder2/releases/latest/download/Folder2-windows.zip" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 12px; background: #4C6A8A; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Folder2-windows.zip</a>
+<div role="note" style="background: #FFF6E5; border: 1px solid #F0D9A8; border-radius: 12px; padding: 18px 20px">
+<p style="margin: 0; font-size: 15px; font-weight: 700; color: #5C4310">初回起動時に、Windows の警告が出ることがあります</p>
+<p style="margin: 8px 0 0; font-size: 14px; line-height: 1.8; color: #5C4310">「Windows によって PC が保護されました」と表示されるのは、個人が作った署名のないアプリのためです。ウイルスではありません。<strong>「詳細情報」→「実行」</strong>の順に押すと起動でき、2回目からは表示されません。ウイルス対策ソフトがまれに誤って警告することもあります。気になる方は、中身をすべて確認できる Python 版をお使いください。</p>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 16px; padding: 30px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 22px; font-weight: 900">Python 版</h3>
+<ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.85">
+<li>中身はテキストのプログラム 1 つ。何をしているか自分で確認できる</li>
+<li>警告が出ない、ZIP は約 30 KB と軽い</li>
+<li>Python 3 が必要（3.14 で動作確認）</li>
+</ul>
+<a href="https://github.com/moribunmei/Folder2/releases/latest/download/Folder2-python.zip" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 12px; border: 1px solid #D9D5CB; background: #FFFFFF; color: #22262B; text-decoration: none; font-weight: 700; font-size: 16px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Folder2-python.zip</a>
+<p style="margin: 0; font-size: 14px; line-height: 1.8; color: #4A5058">ソースコードと更新の記録は <a href="https://github.com/moribunmei/Folder2">GitHub</a> で公開しています。</p>
+</div>
+</div>
+</section>
+
+<section id="install" aria-labelledby="install-h" style="max-width: 1180px; margin: 0 auto; padding: 56px 24px">
+<h2 id="install-h" style="margin: 0; font-size: 32px; font-weight: 900">インストール</h2>
+<p style="margin: 12px 0 0; font-size: 16px; line-height: 1.8; color: #4A5058">インストーラーはありません。やめたいときは、フォルダごと削除するだけです。</p>
+<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 28px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h3 style="margin: 0 0 14px; font-size: 19px; font-weight: 700">Windows 版</h3>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<li style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 22px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; color: #3F5F80">STEP 1</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75">ZIP を好きな場所に展開します（Program Files 以外がおすすめ）。</p></li>
+<li style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 22px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; color: #3F5F80">STEP 2</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75"><code style="font-family: Consolas, monospace; background: #F3F0E9; padding: 2px 6px; border-radius: 5px">Folder2.exe</code> をダブルクリックします。</p></li>
+<li style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 22px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; color: #3F5F80">STEP 3（初回のみ）</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75">警告が出たら「詳細情報」→「実行」を押します。</p></li>
+</ol>
+</div>
+<div style="flex: 1 1 420px; min-width: 0">
+<h3 style="margin: 0 0 14px; font-size: 19px; font-weight: 700">Python 版</h3>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<li style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 22px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; color: #3F5F80">STEP 1</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75"><a href="https://www.python.org/downloads/">python.org</a> から Python を入れます。最初の画面で「Add python.exe to PATH」にチェック。</p></li>
+<li style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 22px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; color: #3F5F80">STEP 2（任意）</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75">追加の部品を入れます：<code style="font-family: Consolas, monospace; background: #F3F0E9; padding: 2px 6px; border-radius: 5px">py -m pip install pillow pywin32</code></p></li>
+<li style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 22px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; color: #3F5F80">STEP 3</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75">ZIP を展開し、<code style="font-family: Consolas, monospace; background: #F3F0E9; padding: 2px 6px; border-radius: 5px">start_folder2.bat</code> をダブルクリックします。</p></li>
+</ol>
+</div>
+</div>
+<div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 28px">
+<div style="flex: 1 1 420px; min-width: 0">
+<h3 style="margin: 0 0 14px; font-size: 19px; font-weight: 700">追加の部品でできること（Python 版）</h3>
+<p style="margin: -6px 0 14px; font-size: 14px; color: #4A5058">Windows 版には最初から入っています。</p>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th scope="col" style="width: 28%">部品</th><th scope="col" style="width: 72%">入れると使えるもの</th></tr></thead>
+<tbody>
+<tr><th scope="row">Pillow</th><td>タイル表示で JPEG・BMP・WebP・TIFF のプレビュー（無くても PNG・GIF は表示）</td></tr>
+<tr><th scope="row">pywin32</th><td>チャット・メールへのドラッグ添付と、エクスプローラーからのドロップ</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0">
+<h3 style="margin: 0 0 14px; font-size: 19px; font-weight: 700">キーボード操作</h3>
+<div style="overflow-x: auto">
+<table class="t">
+<thead><tr><th scope="col" style="width: 34%">キー</th><th scope="col" style="width: 66%">動作</th></tr></thead>
+<tbody>
+<tr><td><span class="kbd">Enter</span></td><td>開く</td></tr>
+<tr><td><span class="kbd">Backspace</span></td><td>上のフォルダへ</td></tr>
+<tr><td><span class="kbd">Alt + ← / →</span></td><td>戻る／進む</td></tr>
+<tr><td><span class="kbd">F5</span> <span class="kbd">Ctrl + R</span></td><td>最新の情報に更新</td></tr>
+<tr><td><span class="kbd">F6</span> <span class="kbd">Ctrl + F6</span></td><td>隣の画面へ移動／コピー</td></tr>
+<tr><td><span class="kbd">F2</span> <span class="kbd">F7</span></td><td>名前の変更／新規フォルダ</td></tr>
+<tr><td><span class="kbd">Ctrl + D</span></td><td>今のフォルダをお気に入りに追加</td></tr>
+<tr><td><span class="kbd">Tab</span></td><td>次の画面へ</td></tr>
+<tr><td><span class="kbd">F9</span></td><td>今のフォルダをエクスプローラーで開く</td></tr>
+<tr><td><span class="kbd">Ctrl + ,</span></td><td>設定</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section id="story" aria-labelledby="story-h" style="background: #F1EEE6; border-top: 1px solid #E5E2DA; border-bottom: 1px solid #E5E2DA; margin-top: 40px">
+<div style="max-width: 1180px; margin: 0 auto; padding: 72px 24px">
+<h2 id="story-h" style="margin: 0; font-size: 32px; font-weight: 900">制作の経緯</h2>
+<p style="margin: 12px 0 0; font-size: 16px; line-height: 1.8; color: #4A5058; max-width: 780px">ひとつの素朴な疑問から始まり、Claude との対話で一日かけて形にしたアプリです。開発中の議事録から、主な出来事を抜き出しました。</p>
+<ol style="margin: 36px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; max-width: 880px">
+<li style="display: flex; gap: 22px">
+<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #4C6A8A; margin-top: 6px"></span><span style="flex: 1; width: 2px; background: #C9D3DD"></span></div>
+<div style="padding-bottom: 30px; min-width: 0"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #3F5F80">12月16日 07:39</p><p style="margin: 4px 0 0; font-size: 18px; font-weight: 700">「エクスプローラーは重いのに、ブラウザは速いのはなぜ？」</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">ブラウザにフォルダのショートカットを入れると、移動がめちゃくちゃ速い。調べると、原因はアイコン・サムネイルの生成とシェル拡張の割り込みでした。</p></div>
+</li>
+<li style="display: flex; gap: 22px">
+<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #4C6A8A; margin-top: 6px"></span><span style="flex: 1; width: 2px; background: #C9D3DD"></span></div>
+<div style="padding-bottom: 30px; min-width: 0"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #3F5F80">07:43〜07:53</p><p style="margin: 4px 0 0; font-size: 18px; font-weight: 700">「これ、自分で作れる？」</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">Python と Tkinter で作ることに。高速移動・お気に入り・コピーと移動・複数画面の分割を要件にして、10分後に初版が起動。最初の感想は「早いなー！！」。</p></div>
+</li>
+<li style="display: flex; gap: 22px">
+<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #4C6A8A; margin-top: 6px"></span><span style="flex: 1; width: 2px; background: #C9D3DD"></span></div>
+<div style="padding-bottom: 30px; min-width: 0"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #3F5F80">08:02〜11:27</p><p style="margin: 4px 0 0; font-size: 18px; font-weight: 700">使いながら育てる</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">設定画面、落ち着いた配色への刷新、ウィンドウサイズへの追従、画面ごとの起動フォルダ。写真のタイル表示は「重くならないか」を先に検討し、裏で読み込む作りにしました。</p></div>
+</li>
+<li style="display: flex; gap: 22px">
+<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #4C6A8A; margin-top: 6px"></span><span style="flex: 1; width: 2px; background: #C9D3DD"></span></div>
+<div style="padding-bottom: 30px; min-width: 0"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #3F5F80">12:45〜15:53</p><p style="margin: 4px 0 0; font-size: 18px; font-weight: 700">細部を磨く</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">拡張子入りのアイコン、ドラッグは常に移動、落とし先の強調、半透明のカード、点線のブロック。日本語と英語の切り替えもこの日に入りました。</p></div>
+</li>
+<li style="display: flex; gap: 22px">
+<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #4C6A8A; margin-top: 6px"></span><span style="flex: 1; width: 2px; background: #C9D3DD"></span></div>
+<div style="padding-bottom: 30px; min-width: 0"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #3F5F80">12月17日</p><p style="margin: 4px 0 0; font-size: 18px; font-weight: 700">GitHub で管理を開始</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">表示形式を「リスト」と「タイル」の2つに整理。SVG のプレビューも試しましたが、見送りました。</p></div>
+</li>
+<li style="display: flex; gap: 22px">
+<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 14px; height: 14px; border-radius: 50%; background: #4C6A8A; margin-top: 6px"></span></div>
+<div style="min-width: 0"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #3F5F80">12月23日〜24日</p><p style="margin: 4px 0 0; font-size: 18px; font-weight: 700">「最高だよ、めっちゃ軽いし。」</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: #4A5058">毎日使ううちに出た「チャットやメールにドラッグで添付したい」「エクスプローラーからキリトリで入れたい」に応えて、Windows 標準のドラッグ&ドロップに対応しました。</p></div>
+</li>
+</ol>
+</div>
+</section>
+
+<section id="changelog" aria-labelledby="changelog-h" style="max-width: 1180px; margin: 0 auto; padding: 72px 24px 56px">
+<h2 id="changelog-h" style="margin: 0; font-size: 32px; font-weight: 900">更新履歴</h2>
+<div style="margin-top: 28px; display: flex; flex-direction: column; gap: 18px">
+<article style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px 28px; display: flex; flex-wrap: wrap; gap: 12px 40px">
+<div style="flex: 0 0 180px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 18px; font-weight: 700">2026-12-24</p><p style="margin: 4px 0 0; font-size: 13px; color: #5F6670">最新</p></div>
+<ul style="flex: 1 1 520px; min-width: 0; margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.9">
+<li><strong>v1.1.0</strong>：フォルダの中身が変わると自動で一覧に反映（スクリーンショットもすぐ出ます）</li>
+<li>右クリックと F5 / Ctrl+R で「最新の情報に更新」。隣の画面へのコピーは Ctrl+F6 に</li>
+<li><strong>v1.0.0</strong>：Windows 版（exe）の配布を開始。Python がなくても使えるように</li>
+<li>アプリ名を「Folder2」に</li>
+<li>アプリからチャット・メールへドラッグで添付（常にコピーで渡す）</li>
+<li>エクスプローラーからのドロップで移動（キリトリ）。Ctrl でコピー</li>
+<li>移動先のフォルダが見つからないときに案内を表示</li>
+<li>Excel は緑、PowerPoint は赤のアイコンに</li>
+</ul>
+</article>
+<article style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px 28px; display: flex; flex-wrap: wrap; gap: 12px 40px">
+<div style="flex: 0 0 180px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 18px; font-weight: 700">2026-12-17</p></div>
+<ul style="flex: 1 1 520px; min-width: 0; margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.9">
+<li>GitHub での管理を開始</li>
+<li>表示形式を「リスト」「タイル」の2つに整理（名前だけの表示を廃止）</li>
+<li>ファイル左側のアイコンを常に表示に（設定項目を削除）</li>
+<li>SVG のプレビューを試作し、見送り</li>
+</ul>
+</article>
+<article style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px 28px; display: flex; flex-wrap: wrap; gap: 12px 40px">
+<div style="flex: 0 0 180px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 18px; font-weight: 700">2026-12-16</p><p style="margin: 4px 0 0; font-size: 13px; color: #5F6670">午後</p></div>
+<ul style="flex: 1 1 520px; min-width: 0; margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.9">
+<li>ドラッグ中の半透明カードと、入る場所を示す点線のブロック</li>
+<li>日本語／English の切り替え、文字の大きさをプルダウンで選択</li>
+<li>起動時、指定がなければ前回終了時のフォルダを開く</li>
+<li>ドラッグは常に移動（Ctrl でコピー）、落とし先の強調表示</li>
+<li>タイルのアイコンに拡張子を表示、配色を落ち着いたブルーに</li>
+<li>選択中の画面でタイルの列数が変わる不具合を修正</li>
+</ul>
+</article>
+<article style="background: #FFFFFF; border: 1px solid #E5E2DA; border-radius: 14px; padding: 26px 28px; display: flex; flex-wrap: wrap; gap: 12px 40px">
+<div style="flex: 0 0 180px"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 18px; font-weight: 700">2026-12-16</p><p style="margin: 4px 0 0; font-size: 13px; color: #5F6670">午前・初版</p></div>
+<ul style="flex: 1 1 520px; min-width: 0; margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.9">
+<li>初版：1〜4画面の分割表示、お気に入り、コピーと移動</li>
+<li>設定画面（隠しファイル、文字の大きさ、表示形式）</li>
+<li>デザインを全面刷新、ウィンドウの大きさに追従</li>
+<li>画面ごとの起動フォルダ</li>
+<li>タイル表示と写真のプレビュー（裏で読み込み、OneDrive のクラウドのみのファイルは読まない）</li>
+<li>起動時の固まり・クラッシュを修正し、エラーログを追加</li>
+</ul>
+</article>
+</div>
+</section>
+
+<section aria-labelledby="dl-h" style="max-width: 1180px; margin: 0 auto; padding: 24px 24px 80px">
+<div style="background: #2E3A47; border-radius: 20px; padding: 48px 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
+<div style="flex: 1 1 420px; min-width: 0">
+<h2 id="dl-h" style="margin: 0; font-size: 30px; font-weight: 900; color: #FFFFFF">今日から、フォルダ移動を軽く。</h2>
+<p style="margin: 10px 0 0; font-size: 16px; line-height: 1.8; color: #D5DCE3">無料。インストーラー不要。合わなければ、フォルダごと消すだけです。初回の警告については<a href="#download" style="color: #FFFFFF">こちら</a>。</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://github.com/moribunmei/Folder2/releases/latest/download/Folder2-windows.zip" style="display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 12px; background: #FFFFFF; color: #22262B; text-decoration: none; font-weight: 700; font-size: 16px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Windows 版</a>
+<a href="https://github.com/moribunmei/Folder2/releases/latest/download/Folder2-python.zip" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 12px; border: 1px solid #6B7A89; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px">Python 版</a>
+</div>
+</div>
+</section>
+</main>
+
+<footer style="border-top: 1px solid #E5E2DA">
+<div style="max-width: 1180px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; font-size: 13px; color: #5F6670">
+<p style="margin: 0">Folder2 ・ 作者 moribunmei ・ ライセンス [未定]</p>
+<p style="margin: 0"><a href="https://github.com/moribunmei/Folder2">GitHub</a></p>
+</div>
+</footer>
+</div>
+</body>
+</html>
