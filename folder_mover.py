@@ -198,7 +198,29 @@ try:  # 画像プレビュー用 (任意)。無ければ PNG/GIF のみプレビ
 except Exception:  # noqa: BLE001
     HAS_PIL = False
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+APP_VERSION = "1.0.0"
+
+
+def _app_data_dir():
+    """設定・ログ・サムネイルの保存先。
+    Python 版: このファイルと同じフォルダ。
+    exe 版: exe と同じフォルダ (書き込めない場所なら %APPDATA%\\Folder2)。"""
+    if getattr(sys, "frozen", False):
+        base = os.path.dirname(os.path.abspath(sys.executable))
+        try:
+            probe = os.path.join(base, ".folder2_write_test")
+            with open(probe, "w", encoding="utf-8") as f:
+                f.write("x")
+            os.remove(probe)
+            return base
+        except OSError:
+            alt = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "Folder2")
+            os.makedirs(alt, exist_ok=True)
+            return alt
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+APP_DIR = _app_data_dir()
 CONFIG_PATH = os.path.join(APP_DIR, "folder_mover_config.json")
 MAX_PANES = 4
 PANE_BORDER = 2   # 画面の枠の太さ。選択中かどうかで変えない (変えると中の列数がずれるため)
@@ -2512,4 +2534,11 @@ class App(tk.Tk):
 
 
 if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        # ビルド確認用: 部品が同梱されているかを書き出して終了 (画面は出さない)
+        i = sys.argv.index("--selftest")
+        out = sys.argv[i + 1] if len(sys.argv) > i + 1 else os.path.join(APP_DIR, "selftest.txt")
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(f"ok version={APP_VERSION} pil={HAS_PIL} ole={OLE_DRAG} frozen={getattr(sys, 'frozen', False)}\n")
+        sys.exit(0)
     App().mainloop()

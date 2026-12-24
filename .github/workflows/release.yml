@@ -1,0 +1,78 @@
+# タグ (v1.0.0 など) を push すると、Windows 用 exe 版と Python 版の ZIP を作って Releases に置く。
+# 手動で動かす (Actions タブ → Run workflow) と、ZIP は Actions の成果物としてだけ保存される。
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller pillow pywin32
+
+      - name: Check syntax
+        run: python -m py_compile folder_mover.py
+
+      - name: Build exe (one folder)
+        run: pyinstaller --noconfirm --clean --windowed --onedir --name Folder2 folder_mover.py
+
+      - name: Self test (Pillow / pywin32 are bundled)
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD "selftest.txt"
+          Start-Process -FilePath "dist/Folder2/Folder2.exe" -ArgumentList "--selftest", "`"$out`"" -Wait
+          $r = Get-Content $out
+          Write-Host $r
+          if ($r -notmatch "pil=True" -or $r -notmatch "ole=True" -or $r -notmatch "frozen=True") { exit 1 }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          $readme = @"
+          Folder 2 (Windows 版)
+
+          1. このフォルダを好きな場所に置きます (Program Files 以外がおすすめ)。
+          2. Folder2.exe をダブルクリックします。
+
+          初回起動時に「Windows によって PC が保護されました」と表示されることがあります。
+          署名のない個人製アプリのためです。「詳細情報」→「実行」で起動できます。
+
+          設定・お気に入りは、このフォルダの folder_mover_config.json に保存されます。
+          アンインストールは、フォルダごと削除するだけです。
+          https://github.com/${{ github.repository }}
+          "@
+          $readme -replace '(?m)^\s{10}', '' | Set-Content -Encoding utf8 dist/Folder2/README.txt
+          Compress-Archive -Path dist/Folder2 -DestinationPath out/Folder2-windows.zip
+
+          New-Item -ItemType Directory -Force pkg/Folder2-python | Out-Null
+          Copy-Item folder_mover.py, start_folder_mover.bat pkg/Folder2-python/
+          Compress-Archive -Path pkg/Folder2-python -DestinationPath out/Folder2-python.zip
+          Get-ChildItem out | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Folder2-packages
+          path: out/*.zip
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.zip
+          generate_release_notes: true
