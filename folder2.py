@@ -221,7 +221,7 @@ def _app_data_dir():
 
 
 APP_DIR = _app_data_dir()
-CONFIG_PATH = os.path.join(APP_DIR, "folder_mover_config.json")
+CONFIG_PATH = os.path.join(APP_DIR, "folder2_config.json")
 MAX_PANES = 4
 PANE_BORDER = 2   # 画面の枠の太さ。選択中かどうかで変えない (変えると中の列数がずれるため)
 
@@ -249,7 +249,7 @@ EN = {
     # ダイアログ
     "名前の変更": "Rename", "新しい名前:": "New name:", "新規フォルダ": "New folder", "フォルダ名:": "Folder name:",
     "失敗": "Failed", "エラー": "Error", "できません": "Not allowed",
-    "\n\n詳細は folder_mover_error.log に記録しました。": "\n\nDetails were written to folder_mover_error.log.",
+    "\n\n詳細は folder2_error.log に記録しました。": "\n\nDetails were written to folder2_error.log.",
     "画面が1つです": "Only one pane",
     "コピー/移動先として使う画面を増やしてください (2画面以上)。": "Open two or more panes to copy or move between them.",
     "コピー": "Copy", "移動": "Move",
@@ -497,7 +497,7 @@ def make_icons(size, pad=True):
         img.put(color, to=(l + 1, s - s // 3, r - 1, s - 1))
         icons[g] = img
     return icons
-LOG_PATH = os.path.join(APP_DIR, "folder_mover_error.log")
+LOG_PATH = os.path.join(APP_DIR, "folder2_error.log")
 
 
 def log_error(text):
@@ -1724,7 +1724,7 @@ class App(tk.Tk):
     def report_callback_exception(self, etype, value, tb):
         detail = "".join(traceback.format_exception(etype, value, tb))
         log_error(detail)
-        messagebox.showerror(_("エラー"), f"{value}" + _("\n\n詳細は folder_mover_error.log に記録しました。"))
+        messagebox.showerror(_("エラー"), f"{value}" + _("\n\n詳細は folder2_error.log に記録しました。"))
 
     def _poll_jobs(self):
         # 裏側の処理の完了通知はここ(画面側のスレッド)で受け取る。

@@ -2,17 +2,17 @@
 cd /d "%~dp0"
 where pyw >nul 2>nul
 if %errorlevel%==0 (
-  start "" pyw folder_mover.py
+  start "" pyw folder2.py
   exit /b
 )
 where pythonw >nul 2>nul
 if %errorlevel%==0 (
-  start "" pythonw folder_mover.py
+  start "" pythonw folder2.py
   exit /b
 )
 where py >nul 2>nul
 if %errorlevel%==0 (
-  start "" py folder_mover.py
+  start "" py folder2.py
   exit /b
 )
 echo Python was not found on this PC.

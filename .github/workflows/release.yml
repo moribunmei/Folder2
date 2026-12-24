@@ -33,10 +33,10 @@ jobs:
           python -m pip install pyinstaller pillow pywin32
 
       - name: Check syntax
-        run: python -m py_compile folder_mover.py
+        run: python -m py_compile folder2.py
 
       - name: Build exe (one folder)
-        run: pyinstaller --noconfirm --clean --windowed --onedir --name Folder2 folder_mover.py
+        run: pyinstaller --noconfirm --clean --windowed --onedir --name Folder2 folder2.py
 
       - name: Self test (Pillow / pywin32 are bundled)
         shell: pwsh
@@ -60,7 +60,7 @@ jobs:
           初回起動時に「Windows によって PC が保護されました」と表示されることがあります。
           署名のない個人製アプリのためです。「詳細情報」→「実行」で起動できます。
 
-          設定・お気に入りは、このフォルダの folder_mover_config.json に保存されます。
+          設定・お気に入りは、このフォルダの folder2_config.json に保存されます。
           アンインストールは、フォルダごと削除するだけです。
           https://github.com/${{ github.repository }}
           "@
@@ -68,7 +68,7 @@ jobs:
           Compress-Archive -Path dist/Folder2 -DestinationPath out/Folder2-windows.zip
 
           New-Item -ItemType Directory -Force pkg/Folder2-python | Out-Null
-          Copy-Item folder_mover.py, start_folder_mover.bat pkg/Folder2-python/
+          Copy-Item folder2.py, start_folder2.bat pkg/Folder2-python/
           Compress-Archive -Path pkg/Folder2-python -DestinationPath out/Folder2-python.zip
           Get-ChildItem out | Format-Table Name, Length
 

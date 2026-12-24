@@ -1,7 +1,11 @@
 # サムネイルキャッシュ
 thumb_cache/
 
-# エラーログ
+# 設定ファイル・エラーログ（個人の設定やファイル名が含まれるため公開しない）
+folder2_config.json
+folder2_error.log
+# 旧名 (Folder Mover 時代) のファイル
+folder_mover_config.json
 folder_mover_error.log
 
 # Python
@@ -9,5 +13,7 @@ __pycache__/
 *.pyc
 *.pyo
 
-# 設定ファイル（個人の設定が含まれるため任意）
-# folder_mover_config.json
+# exe のビルド
+build/
+dist/
+*.spec
