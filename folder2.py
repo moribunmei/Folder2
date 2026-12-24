@@ -6,14 +6,16 @@ Folder2 - 軽量・分割表示ファイラー (Python / Tkinter, 標準ライ�
   - タイル表示では画像のプレビューを裏で読み込み (Pillow があれば JPEG 等も対応)
   - 1〜4画面の分割表示 (ツールバーで切替)
   - お気に入りフォルダ (左サイドバー)
-  - コピー / 移動: ドラッグ&ドロップ (Ctrl押しながらでコピー) または F5 / F6
+  - コピー / 移動: ドラッグ&ドロップ (Ctrl押しながらでコピー) または F6 / Ctrl+F6
+  - フォルダの中身が変わると自動で一覧に反映 (設定で切替)
 
 操作
   Enter / ダブルクリック : 開く (フォルダ) / 既定アプリで開く (ファイル)
   Backspace              : 上のフォルダへ
   Alt+←  / Alt+→         : 戻る / 進む
   Ctrl+D                 : 現在のフォルダをお気に入りに追加
-  F5 / F6                : 選択項目を「隣の画面」へコピー / 移動
+  F5 / Ctrl+R            : 最新の情報に更新
+  F6 / Ctrl+F6           : 選択項目を「隣の画面」へ移動 / コピー
   F2                     : 名前の変更
   F7                     : 新規フォルダ
   F9                     : 現在のフォルダをエクスプローラーで開く
@@ -241,7 +243,9 @@ EN = {
     "小": "S", "中": "M", "大": "L", "⚙ 設定": "⚙ Settings",
     "ドライブ": "Drives", "お気に入り": "Favorites", "＋ 追加": "＋ Add", "削除": "Remove",
     # 右クリック
-    "開く": "Open", "他の画面へコピー (F5)": "Copy to next pane (F5)", "他の画面へ移動 (F6)": "Move to next pane (F6)",
+    "開く": "Open", "他の画面へコピー (Ctrl+F6)": "Copy to next pane (Ctrl+F6)", "他の画面へ移動 (F6)": "Move to next pane (F6)",
+    "最新の情報に更新 (F5)": "Refresh (F5)",
+    "フォルダの中身が変わったら自動で一覧に反映する": "Update the list automatically when a folder changes",
     "名前の変更 (F2)": "Rename (F2)", "新規フォルダ (F7)": "New folder (F7)",
     "お気に入りに追加 (選択がフォルダならそれを)": "Add to favorites",
     "エクスプローラーで開く (F9)": "Open in Explorer (F9)",
@@ -288,6 +292,7 @@ DEFAULT_SETTINGS = {
     "tile_size": "medium",    # タイルの大きさ small / medium / large
     "start_paths": ["", "", "", ""],  # 画面1〜4の起動時フォルダ (空欄=前回終了時のフォルダ)
     "language": "ja",         # 表示言語 ja / en
+    "auto_refresh": True,     # フォルダの中身が変わったら自動で一覧に反映
 }
 FILE_ATTRIBUTE_HIDDEN = 0x2
 # OneDrive 等の「クラウドのみ」ファイル (読むとダウンロードが始まる) の属性
@@ -1276,9 +1281,23 @@ class Pane(tk.Frame):
 
     # ------------------------------------------------ listing (名前/サイズ/日時のみ)
     def refresh(self):
-        self.tree.delete(*self.tree.get_children())
         new_folder = self._listed_path != self.path
+        keep_sel, keep_focus, keep_y = [], "", None
+        if not new_folder and not self.is_tiles:
+            # 同じフォルダの読み直しでは、選択とスクロール位置をそのまま残す
+            keep_sel = list(self.tree.selection())
+            keep_focus = self.tree.focus()
+            keep_y = self.tree.yview()[0]
+        tile_focus = None
+        if not new_folder and self.is_tiles and self.tiles.focus_idx is not None \
+                and 0 <= self.tiles.focus_idx < len(self.tiles.items):
+            tile_focus = self.tiles.items[self.tiles.focus_idx][0]
+        self.tree.delete(*self.tree.get_children())
         self._listed_path = self.path
+        try:
+            self._listed_stamp = os.stat(self.path).st_mtime_ns   # 自動更新の比較用
+        except OSError:
+            self._listed_stamp = None
         rows = []
         cfg = self.app.settings
         hidden_count = 0
@@ -1312,6 +1331,9 @@ class Pane(tk.Frame):
         icons = self.app.icons
         if self.is_tiles:
             self.tiles.set_items(dirs + files, new_folder)
+            if tile_focus is not None:
+                i = self.tiles.index.get(tile_focus)
+                self.tiles.focus_idx = self.tiles.anchor = i
         for name, is_dir, size, mt, _attrs in ([] if self.is_tiles else dirs + files):
             kw = {}
             if icons:
@@ -1322,6 +1344,13 @@ class Pane(tk.Frame):
                 tags=("dir",) if is_dir else (),
                 **kw,
             )
+        if keep_y is not None:
+            sel = [n for n in keep_sel if self.tree.exists(n)]
+            if sel:
+                self.tree.selection_set(sel)
+            if keep_focus and self.tree.exists(keep_focus):
+                self.tree.focus(keep_focus)
+            self.tree.yview_moveto(keep_y)
         msg = _("{d} フォルダ / {f} ファイル").format(d=len(dirs), f=len(files))
         if hidden_count:
             msg += _("  (不可視 {n} 件を非表示)").format(n=hidden_count)
@@ -1454,13 +1483,15 @@ class Pane(tk.Frame):
         self.app.set_active(self)
         m = tk.Menu(self, tearoff=0)
         m.add_command(label=_("開く"), command=self.on_open_selected)
-        m.add_command(label=_("他の画面へコピー (F5)"), command=lambda: self.app.transfer(self, copy=True))
         m.add_command(label=_("他の画面へ移動 (F6)"), command=lambda: self.app.transfer(self, copy=False))
+        m.add_command(label=_("他の画面へコピー (Ctrl+F6)"), command=lambda: self.app.transfer(self, copy=True))
         m.add_separator()
         m.add_command(label=_("名前の変更 (F2)"), command=self.rename)
         m.add_command(label=_("新規フォルダ (F7)"), command=self.new_folder)
         m.add_command(label=_("お気に入りに追加 (選択がフォルダならそれを)"), command=self.fav_selected)
         m.add_command(label=_("エクスプローラーで開く (F9)"), command=lambda: open_in_explorer(self.path))
+        m.add_separator()
+        m.add_command(label=_("最新の情報に更新 (F5)"), command=self.refresh)
         m.tk_popup(e.x_root, e.y_root)
 
     def fav_selected(self):
@@ -1684,8 +1715,10 @@ class App(tk.Tk):
 
         self.build_ui()
         self.apply_layout(self.n_panes)
-        self.bind_all("<F5>", lambda e: self.transfer(self.active, copy=True))
+        self.bind_all("<F5>", lambda e: self.refresh_active())
+        self.bind_all("<Control-r>", lambda e: self.refresh_active())
         self.bind_all("<F6>", lambda e: self.transfer(self.active, copy=False))
+        self.bind_all("<Control-F6>", lambda e: self.transfer(self.active, copy=True))
         self.bind_all("<F2>", lambda e: self.active and self.active.rename())
         self.bind_all("<F7>", lambda e: self.active and self.active.new_folder())
         self.bind_all("<F9>", lambda e: self.active and open_in_explorer(self.active.path))
@@ -1698,6 +1731,11 @@ class App(tk.Tk):
         self._beat = time.time()
         self.after(1000, self._heartbeat)
         threading.Thread(target=self._watchdog, daemon=True).start()
+        # フォルダの変化の見張り (ネットワークのフォルダで待たされても画面が固まらないよう別スレッド)
+        self._watch_paths = []
+        self._watch_stamp = {}
+        threading.Thread(target=self._folder_watcher, daemon=True).start()
+        self.after(500, self._update_watch_paths)
 
     def _heartbeat(self):
         self._beat = time.time()
@@ -1725,6 +1763,68 @@ class App(tk.Tk):
         detail = "".join(traceback.format_exception(etype, value, tb))
         log_error(detail)
         messagebox.showerror(_("エラー"), f"{value}" + _("\n\n詳細は folder2_error.log に記録しました。"))
+
+    # ------------------------------------------------ 更新
+    def refresh_active(self):
+        if self.active:
+            self.active.refresh()
+        return "break"
+
+    def _update_watch_paths(self):
+        # 見張る対象 (今の各画面のフォルダ) を見張り役のスレッドに渡す
+        try:
+            self._watch_paths = [p.path for p in self.panes if p.path] if self.settings.get("auto_refresh", True) else []
+        except Exception:  # noqa: BLE001
+            self._watch_paths = []
+        self.after(500, self._update_watch_paths)
+
+    def _folder_watcher(self):
+        # フォルダの「更新日時」だけを 1.5 秒おきに見る。ファイルが増えた・消えた・名前が変わったときに変わる。
+        # 中身は読まないので、ほとんど負荷はかからない。
+        while True:
+            time.sleep(1.5)
+            paths = list(self._watch_paths)
+            for path in set(paths):
+                try:
+                    stamp = os.stat(path).st_mtime_ns
+                except OSError:
+                    continue
+                if self._watch_stamp.get(path) != stamp:
+                    self._watch_stamp[path] = stamp
+                    self._jobs.put(lambda path=path, stamp=stamp: self._folder_changed(path, stamp))
+            for k in list(self._watch_stamp):
+                if k not in paths:
+                    self._watch_stamp.pop(k, None)
+
+    def _busy_for_refresh(self):
+        if self._own_os_drag:
+            return True
+        if getattr(self, "_os_drop_active", False):
+            # 外へ出ていった (DragLeave) 場合に備えて、しばらく動きがなければ解除
+            if time.time() - getattr(self, "_os_drop_seen", 0) < 1.0:
+                return True
+            self._os_drop_active = False
+        if any(getattr(p, "_drag_started", False) for p in self.panes):
+            return True
+        try:
+            return self.grab_current() is not None   # 名前の変更などの画面を開いている間
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _folder_changed(self, path, stamp=None, settle=False):
+        if not self.settings.get("auto_refresh", True):
+            return
+        if self._busy_for_refresh():
+            self.after(700, lambda: self._folder_changed(path, stamp, settle))
+            return
+        done = False
+        for p in self.panes:
+            if p.path == path and (settle or getattr(p, "_listed_stamp", None) != stamp):
+                p.refresh()
+                done = True
+        if done and not settle:
+            # 書き込み中のファイル (スクリーンショットの保存直後など) のサイズやプレビューを追いかけて直す
+            self.after(2000, lambda: self._folder_changed(path, None, settle=True))
 
     def _poll_jobs(self):
         # 裏側の処理の完了通知はここ(画面側のスレッド)で受け取る。
@@ -2090,6 +2190,8 @@ class App(tk.Tk):
         return dest, move, panes
 
     def os_drop_over(self, paths, key_state, pt, effect):
+        self._os_drop_active = True     # 外からドラッグ中は自動更新を待つ
+        self._os_drop_seen = time.time()
         t = self._os_target(paths, key_state, pt, effect)
         if not t:
             self.clear_drop_hint()
@@ -2103,6 +2205,7 @@ class App(tk.Tk):
         return DROPEFFECT_MOVE if move else DROPEFFECT_COPY
 
     def os_drop(self, paths, key_state, pt, effect):
+        self._os_drop_active = False
         t = self._os_target(paths, key_state, pt, effect)
         self.clear_drop_hint()
         if not t:
@@ -2409,6 +2512,7 @@ class App(tk.Tk):
         frm.pack(fill="both", expand=True)
 
         v_hidden = tk.BooleanVar(value=self.settings["show_hidden"])
+        v_auto = tk.BooleanVar(value=self.settings.get("auto_refresh", True))
         v_size = tk.StringVar(value=str(self.settings["font_size"]))
         langs = (("ja", "日本語"), ("en", "English"))
         v_lang = tk.StringVar(value=dict(langs).get(self.settings.get("language", "ja"), "日本語"))
@@ -2421,6 +2525,9 @@ class App(tk.Tk):
         ttk.Label(frm, text=_("表示"), style="Muted.TLabel").grid(row=r, column=0, sticky="w", pady=(0, 4))
         r += 1
         ttk.Checkbutton(frm, text=_("不可視ファイル (隠しファイル) を表示する"), variable=v_hidden).grid(
+            row=r, column=0, columnspan=3, sticky="w", pady=2)
+        r += 1
+        ttk.Checkbutton(frm, text=_("フォルダの中身が変わったら自動で一覧に反映する"), variable=v_auto).grid(
             row=r, column=0, columnspan=3, sticky="w", pady=2)
         r += 1
         ttk.Separator(frm).grid(row=r, column=0, columnspan=3, sticky="ew", pady=14)
@@ -2480,7 +2587,7 @@ class App(tk.Tk):
                 size = min(24, max(8, int(v_size.get())))
             except ValueError:
                 size = DEFAULT_SETTINGS["font_size"]
-            return {"show_hidden": v_hidden.get(), "font_size": size,
+            return {"show_hidden": v_hidden.get(), "auto_refresh": v_auto.get(), "font_size": size,
                     "language": lang, "start_paths": [v.get().strip().strip('"') for v in v_starts]}
 
         def validate():
@@ -2511,6 +2618,7 @@ class App(tk.Tk):
 
         def reset():
             v_hidden.set(DEFAULT_SETTINGS["show_hidden"])
+            v_auto.set(DEFAULT_SETTINGS["auto_refresh"])
             v_size.set(str(DEFAULT_SETTINGS["font_size"]))
             for v in v_starts:
                 v.set("")
