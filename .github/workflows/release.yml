@@ -52,7 +52,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           $readme = @"
-          Folder 2 (Windows 版)
+          Folder2 (Windows 版)
 
           1. このフォルダを好きな場所に置きます (Program Files 以外がおすすめ)。
           2. Folder2.exe をダブルクリックします。
@@ -90,7 +90,7 @@ jobs:
         with:
           tag_name: ${{ inputs.version }}
           target_commitish: ${{ github.sha }}
-          name: Folder 2 ${{ inputs.version }}
+          name: Folder2 ${{ inputs.version }}
           files: out/*.zip
           generate_release_notes: true
           make_latest: true
