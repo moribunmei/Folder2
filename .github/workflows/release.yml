@@ -65,10 +65,12 @@ jobs:
           https://github.com/${{ github.repository }}
           "@
           $readme -replace '(?m)^\s{10}', '' | Set-Content -Encoding utf8 dist/Folder2/README.txt
+          Copy-Item LICENSE dist/Folder2/LICENSE.txt
           Compress-Archive -Path dist/Folder2 -DestinationPath out/Folder2-windows.zip
 
           New-Item -ItemType Directory -Force pkg/Folder2-python | Out-Null
           Copy-Item folder2.py, start_folder2.bat pkg/Folder2-python/
+          Copy-Item LICENSE pkg/Folder2-python/LICENSE.txt
           Compress-Archive -Path pkg/Folder2-python -DestinationPath out/Folder2-python.zip
           Get-ChildItem out | Format-Table Name, Length
 
