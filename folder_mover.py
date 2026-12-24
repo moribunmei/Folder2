@@ -1,5 +1,5 @@
 """
-Folder Mover - 軽量・分割表示ファイラー (Python / Tkinter, 標準ライブラリのみ)
+Folder 2 - 軽量・分割表示ファイラー (Python / Tkinter, 標準ライブラリのみ)
 
 特徴
   - OSのアイコン/サムネイル/メタデータを読み込まない = フォルダ移動が速い
@@ -1618,7 +1618,7 @@ class Pane(tk.Frame):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Folder Mover")
+        self.title("Folder 2")
         self.geometry("1280x760")
         self.panes = []
         self.active = None
