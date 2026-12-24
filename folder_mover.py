@@ -41,6 +41,157 @@ from collections import OrderedDict, deque
 from tkinter import font as tkfont
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
+# ---- アプリの外 (チャット・メール等) へのドラッグ用 (任意: pywin32 が必要。Windows のみ)
+OLE_DRAG = False
+if sys.platform.startswith("win"):
+    try:
+        import struct
+
+        import pythoncom
+        import win32clipboard
+        import win32con
+        import winerror
+        from win32com.server.exception import COMException
+        from win32com.server.util import NewEnum, wrap
+        OLE_DRAG = hasattr(pythoncom, "DoDragDrop") and hasattr(pythoncom, "IID_IDropSource")
+    except Exception:  # noqa: BLE001
+        OLE_DRAG = False
+
+if OLE_DRAG:
+    DROPEFFECT_COPY = 1
+    _CF_PREFERRED_EFFECT = win32clipboard.RegisterClipboardFormat("Preferred DropEffect")
+
+    class FileDataObject:
+        """ドラッグで渡す「ファイルの一覧」(CF_HDROP)。エクスプローラーでファイルをつかんだときと同じ形式。"""
+        _com_interfaces_ = [pythoncom.IID_IDataObject]
+        _public_methods_ = ["GetData", "GetDataHere", "QueryGetData", "GetCanonicalFormatEtc", "SetData",
+                            "EnumFormatEtc", "DAdvise", "DUnadvise", "EnumDAdvise"]
+
+        def __init__(self, paths):
+            files = "\0".join(os.path.abspath(p) for p in paths) + "\0\0"
+            # DROPFILES 構造体: pFiles=20, pt=(0,0), fNC=0, fWide=1 (UTF-16)
+            self.hdrop = struct.pack("<Iiiii", 20, 0, 0, 0, 1) + files.encode("utf-16-le")
+            self.effect = struct.pack("<I", DROPEFFECT_COPY)   # 「コピー」として渡す
+            self.formats = [
+                (win32con.CF_HDROP, None, pythoncom.DVASPECT_CONTENT, -1, pythoncom.TYMED_HGLOBAL),
+                (_CF_PREFERRED_EFFECT, None, pythoncom.DVASPECT_CONTENT, -1, pythoncom.TYMED_HGLOBAL),
+            ]
+
+        def _payload(self, fe):
+            cf, _target, aspect, _index, tymed = fe
+            if not (aspect & pythoncom.DVASPECT_CONTENT):
+                raise COMException(hresult=winerror.DV_E_DVASPECT)
+            if not (tymed & pythoncom.TYMED_HGLOBAL):
+                raise COMException(hresult=winerror.DV_E_TYMED)
+            if cf == win32con.CF_HDROP:
+                return self.hdrop
+            if cf == _CF_PREFERRED_EFFECT:
+                return self.effect
+            raise COMException(hresult=winerror.DV_E_FORMATETC)
+
+        def _query_interface_(self, iid):
+            if iid == pythoncom.IID_IEnumFORMATETC:
+                return NewEnum(self.formats, iid=iid)
+
+        def GetData(self, fe):
+            stg = pythoncom.STGMEDIUM()
+            stg.set(pythoncom.TYMED_HGLOBAL, self._payload(fe))
+            return stg
+
+        def GetDataHere(self, fe):
+            raise COMException(hresult=winerror.E_NOTIMPL)
+
+        def QueryGetData(self, fe):
+            self._payload(fe)
+            return None
+
+        def GetCanonicalFormatEtc(self, fe):
+            raise COMException(hresult=winerror.DATA_S_SAMEFORMATETC)
+
+        def SetData(self, *args):
+            raise COMException(hresult=winerror.E_NOTIMPL)
+
+        def EnumFormatEtc(self, direction):
+            if direction != pythoncom.DATADIR_GET:
+                raise COMException(hresult=winerror.E_NOTIMPL)
+            return NewEnum(self.formats, iid=pythoncom.IID_IEnumFORMATETC)
+
+        def DAdvise(self, *args):
+            raise COMException(hresult=winerror.OLE_E_ADVISENOTSUPPORTED)
+
+        def DUnadvise(self, *args):
+            raise COMException(hresult=winerror.OLE_E_ADVISENOTSUPPORTED)
+
+        def EnumDAdvise(self, *args):
+            raise COMException(hresult=winerror.OLE_E_ADVISENOTSUPPORTED)
+
+    class FileDropSource:
+        """ドラッグ元。Esc で中止、マウスのボタンを離したらドロップ。"""
+        _com_interfaces_ = [pythoncom.IID_IDropSource]
+        _public_methods_ = ["QueryContinueDrag", "GiveFeedback"]
+
+        def QueryContinueDrag(self, escape_pressed, key_state):
+            if escape_pressed:
+                return winerror.DRAGDROP_S_CANCEL
+            if not (key_state & win32con.MK_LBUTTON):
+                return winerror.DRAGDROP_S_DROP
+            return winerror.S_OK
+
+        def GiveFeedback(self, effect):
+            return winerror.DRAGDROP_S_USEDEFAULTCURSORS
+
+if OLE_DRAG:
+    DROPEFFECT_NONE, DROPEFFECT_MOVE = 0, 2
+    MK_CONTROL = 0x0008
+
+    def parse_hdrop(raw):
+        """CF_HDROP (DROPFILES 構造体 + ファイル名の並び) からパスの一覧を取り出す。"""
+        try:
+            p_files, _x, _y, _nc, wide = struct.unpack_from("<Iiiii", raw)
+            body = bytes(raw[p_files:])
+            text = body.decode("utf-16-le", errors="ignore") if wide else body.decode("mbcs", errors="ignore")
+        except Exception:  # noqa: BLE001
+            return []
+        out = []
+        for part in text.split("\0"):
+            if not part:
+                break
+            out.append(os.path.normpath(part))
+        return out
+
+    class FileDropTarget:
+        """エクスプローラーなどから、このアプリへのドロップを受け取る。"""
+        _com_interfaces_ = [pythoncom.IID_IDropTarget]
+        _public_methods_ = ["DragEnter", "DragOver", "DragLeave", "Drop"]
+
+        def __init__(self, app):
+            self.app = app
+            self.paths = []
+
+        def _read(self, data):
+            try:
+                stg = data.GetData((win32con.CF_HDROP, None, pythoncom.DVASPECT_CONTENT, -1,
+                                    pythoncom.TYMED_HGLOBAL))
+                return [p for p in parse_hdrop(stg.data) if os.path.exists(p)]
+            except Exception:  # noqa: BLE001  ファイル以外 (文字や画像データ) のドラッグ
+                return []
+
+        def DragEnter(self, data, key_state, pt, effect):
+            self.paths = self._read(data)
+            return self.app.os_drop_over(self.paths, key_state, pt, effect)
+
+        def DragOver(self, key_state, pt, effect):
+            return self.app.os_drop_over(self.paths, key_state, pt, effect)
+
+        def DragLeave(self):
+            self.paths = []
+            self.app.clear_drop_hint()
+
+        def Drop(self, data, key_state, pt, effect):
+            paths = self._read(data) or self.paths
+            self.paths = []
+            return self.app.os_drop(paths, key_state, pt, effect)
+
 try:  # 画像プレビュー用 (任意)。無ければ PNG/GIF のみプレビュー
     from PIL import Image, ImageOps, ImageTk
     HAS_PIL = True
@@ -96,6 +247,9 @@ EN = {
     "\n\n見つからない場合は前回終了時のフォルダ (無ければユーザーフォルダ) を開きます。このまま保存しますか？":
         "\n\nThe folder open at last exit (or your user folder) will be used instead. Save anyway?",
     "ほか {n} 件": "+ {n} more",
+    "移動先のフォルダが見つかりません": "Destination folder not found",
+    "移動先のフォルダが見つかりません:\n{p}\n\n名前が変わったか、削除された可能性があります。":
+        "Destination folder not found:\n{p}\n\nIt may have been renamed or deleted.",
     "初期値に戻す": "Reset to defaults", "適用": "Apply", "キャンセル": "Cancel",
 }
 
@@ -262,13 +416,17 @@ EXT_GROUPS = {
     "video": {".mp4", ".mov", ".avi", ".mkv", ".wmv", ".webm", ".m4v"},
     "audio": {".mp3", ".wav", ".flac", ".aac", ".m4a", ".ogg", ".wma"},
     "pdf": {".pdf"},
-    "doc": {".doc", ".docx", ".txt", ".md", ".rtf", ".odt", ".xls", ".xlsx", ".csv", ".ppt", ".pptx"},
+    "excel": {".xls", ".xlsx", ".xlsm", ".xlsb", ".csv"},
+    "ppt": {".ppt", ".pptx", ".pptm"},
+    "doc": {".doc", ".docx", ".txt", ".md", ".rtf", ".odt"},
     "archive": {".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".lzh"},
     "exe": {".exe", ".msi", ".bat", ".cmd", ".com", ".lnk", ".ps1"},
     "code": {".py", ".js", ".ts", ".html", ".css", ".json", ".xml", ".c", ".cpp", ".h", ".java", ".cs", ".go", ".rs", ".sh", ".yml", ".yaml", ".ini"},
 }
 GROUP_COLORS = {
     "image": "#2e9d4f", "video": "#7b4fc9", "audio": "#e07b1f", "pdf": "#d23c3c",
+    "excel": "#1D6F42",   # Excel の緑
+    "ppt": "#C43E1C",     # PowerPoint の赤
     "doc": "#2f6fd1", "archive": "#9a6b3c", "exe": "#4a4f57", "code": "#1a9aa0", "other": "#9aa0a6",
 }
 
@@ -1413,6 +1571,20 @@ class Pane(tk.Frame):
             dx, dy = e.x_root - self._press_xy[0], e.y_root - self._press_xy[1]
             if abs(dx) + abs(dy) >= 6:  # 少し動かしたらドラッグ開始
                 self._drag_started = True
+        if self._drag_items and self._drag_started and OLE_DRAG and self.app.ole_ready \
+                and self.app.pointer_outside(e.x_root, e.y_root):
+            # ウィンドウの外に出たら Windows 標準のドラッグに切り替える (チャット・メール等に落とせる)
+            items = [p for p in self._drag_items if os.path.exists(p)]
+            self._drag_items = None
+            self._drag_started = False
+            self.app.clear_drop_hint()
+            self.app.end_ghost()
+            try:
+                self.view_widget().configure(cursor="")
+            except tk.TclError:
+                pass
+            self.app.start_os_drag(items)
+            return
         if self._drag_items and self._drag_started:
             self.app.move_ghost(self, self._drag_items, e.x_root, e.y_root)
             ok = self.app.update_drag_hint(self, e.x_root, e.y_root, getattr(e, "state", 0))
@@ -1472,6 +1644,16 @@ class App(tk.Tk):
         if self.settings.get("tile_size") not in THUMB_SIZES:
             self.settings["tile_size"] = "medium"
         self._jobs = queue.Queue()
+        self.ole_ready = False
+        self._own_os_drag = None
+        self._drop_hwnd = None
+        if OLE_DRAG:
+            try:
+                pythoncom.OleInitialize()
+                self.ole_ready = True
+            except Exception:  # noqa: BLE001
+                log_error("OLE の初期化に失敗 (外とのドラッグは無効):\n" + traceback.format_exc())
+            self.after(300, self._register_drop_target)
         self.thumbs = ThumbService(self)
         self.style = setup_theme(self)
         self.icons = {}
@@ -1825,10 +2007,89 @@ class App(tk.Tk):
             return None
         ctrl = bool(state & 0x0004) or win_key_down(0x11)
         move = not ctrl   # ドラッグ&ドロップは常に移動 (Ctrl を押したときだけコピー)
-        panes = [src] + ([tp] if tp is not None and tp is not src else [])
+        panes = ([src] if src is not None else []) + ([tp] if tp is not None and tp is not src else [])
         panes += [p for p in self.panes if p not in panes and os.path.normpath(p.path) == nd]
         self._last_target_info = (tp, folder, fav_i)
         return dest, move, panes
+
+    # ---- アプリの外へのドラッグ (Windows 標準のドラッグ&ドロップ)
+    def pointer_outside(self, x_root, y_root):
+        """カーソルがこのアプリのウィンドウ (タイトルバー含む) の外にあるか。"""
+        try:
+            x0, y0 = self.winfo_rootx(), self.winfo_rooty()
+            w, h = self.winfo_width(), self.winfo_height()
+        except tk.TclError:
+            return False
+        return not (x0 - 8 <= x_root <= x0 + w + 8 and y0 - 40 <= y_root <= y0 + h + 8)
+
+    def start_os_drag(self, paths):
+        """選んだファイルを、エクスプローラーと同じ形式でほかのアプリへドラッグする。
+        常に「コピー」として渡すので、受け取る側が元のファイルを移動・削除することはない。"""
+        if not paths:
+            return
+        try:
+            data = wrap(FileDataObject(paths), iid=pythoncom.IID_IDataObject, useDispatcher=0)
+            source = wrap(FileDropSource(), iid=pythoncom.IID_IDropSource, useDispatcher=0)
+            self._own_os_drag = paths   # 自分のウィンドウに戻ってきて落とした場合の判定用
+            pythoncom.DoDragDrop(data, source, DROPEFFECT_COPY)   # ドロップされるまでここで待つ
+        except Exception:  # noqa: BLE001
+            log_error("外へのドラッグに失敗:\n" + traceback.format_exc())
+        finally:
+            self._own_os_drag = None
+            self.clear_drop_hint()
+
+    # ---- エクスプローラー等からこのアプリへのドロップ
+    def _register_drop_target(self):
+        if not (OLE_DRAG and self.ole_ready):
+            return
+        try:
+            self._drop_hwnd = int(self.wm_frame(), 16)
+            self._drop_target = wrap(FileDropTarget(self), iid=pythoncom.IID_IDropTarget, useDispatcher=0)
+            pythoncom.RegisterDragDrop(self._drop_hwnd, self._drop_target)
+        except Exception:  # noqa: BLE001
+            self._drop_hwnd = None
+            log_error("ドロップ受け付けの登録に失敗:\n" + traceback.format_exc())
+
+    def _os_target(self, paths, key_state, pt, effect):
+        """外部からのドラッグの落とし先 (dest, move, panes) と表示用の情報。落とせなければ None。"""
+        if not paths:
+            return None
+        try:
+            x, y = int(pt[0]), int(pt[1])
+        except (TypeError, ValueError, IndexError):
+            return None
+        state = 0x0004 if key_state & MK_CONTROL else 0   # Ctrl = コピー
+        t = self.drag_target(None, paths, x, y, state)
+        if not t:
+            return None
+        dest, move, panes = t
+        if move and not (effect & DROPEFFECT_MOVE) and not getattr(self, "_own_os_drag", None):
+            move = False   # 元の場所が移動を許していない (読み取り専用など) → コピー
+        return dest, move, panes
+
+    def os_drop_over(self, paths, key_state, pt, effect):
+        t = self._os_target(paths, key_state, pt, effect)
+        if not t:
+            self.clear_drop_hint()
+            return DROPEFFECT_NONE
+        dest, move, _panes = t
+        tp, folder, fav_i = self._last_target_info
+        if tp is not None:
+            self.set_drop_hint(tp, folder, dest, move, len(paths))
+        else:
+            self.set_fav_drop_hint(fav_i, dest, move)
+        return DROPEFFECT_MOVE if move else DROPEFFECT_COPY
+
+    def os_drop(self, paths, key_state, pt, effect):
+        t = self._os_target(paths, key_state, pt, effect)
+        self.clear_drop_hint()
+        if not t:
+            return DROPEFFECT_NONE
+        dest, move, panes = t
+        # 確認ダイアログ等はドロップ処理が終わってから (相手のアプリを待たせない)
+        self.after(10, lambda: self.run_transfer(paths, dest, not move, panes))
+        # 相手には「コピー」と返す = 相手側は元ファイルを消さない。移動 (キリトリ) はこのアプリが行う
+        return DROPEFFECT_COPY
 
     # ---- ドラッグ中にマウスに付いてくる半透明の像
     GHOST_OFFSET = (18, 14)   # カーソルの右下にずらす (真下に置くと落とし先の判定を邪魔するため)
@@ -1994,6 +2255,16 @@ class App(tk.Tk):
     def run_transfer(self, items, dest_dir, copy, panes_to_refresh):
         items = [p for p in items if os.path.exists(p)]
         if not items:
+            return
+        if not os.path.isdir(dest_dir):
+            # 開いていたフォルダが別の場所で名前変更・削除された場合など
+            messagebox.showwarning(_("移動先のフォルダが見つかりません"),
+                                   _("移動先のフォルダが見つかりません:\n{p}\n\n名前が変わったか、削除された可能性があります。").format(p=dest_dir))
+            for p in panes_to_refresh:
+                try:
+                    p.refresh()
+                except tk.TclError:
+                    pass
             return
         verb = "コピー" if copy else "移動"
         verb_t = _(verb)
@@ -2232,6 +2503,11 @@ class App(tk.Tk):
 
     def on_close(self):
         self.save_config()
+        if OLE_DRAG and self._drop_hwnd:
+            try:
+                pythoncom.RevokeDragDrop(self._drop_hwnd)
+            except Exception:  # noqa: BLE001
+                pass
         self.destroy()
 
 
