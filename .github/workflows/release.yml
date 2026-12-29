@@ -66,6 +66,8 @@ jobs:
           "@
           $readme -replace '(?m)^\s{10}', '' | Set-Content -Encoding utf8 dist/Folder2/README.txt
           Copy-Item LICENSE dist/Folder2/LICENSE.txt
+          # 起動テストで作られた記録・設定・控えは配布物に入れない
+          Remove-Item -Force -Recurse -ErrorAction SilentlyContinue dist/Folder2/folder2_error.log, dist/Folder2/folder2_config.json, dist/Folder2/thumb_cache
           Compress-Archive -Path dist/Folder2 -DestinationPath out/Folder2-windows.zip
 
           New-Item -ItemType Directory -Force pkg/Folder2-python | Out-Null
