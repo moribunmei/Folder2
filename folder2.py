@@ -232,7 +232,7 @@ try:  # 画像プレビュー用 (任意)。無ければ PNG/GIF のみプレビ
 except Exception:  # noqa: BLE001
     HAS_PIL = False
 
-APP_VERSION = "1.1.2"
+APP_VERSION = "1.2.0"
 
 
 def _app_data_dir():
@@ -282,6 +282,8 @@ EN = {
     "お気に入りに追加 (選択がフォルダならそれを)": "Add to favorites",
     "エクスプローラーで開く (F9)": "Open in Explorer (F9)",
     "画面{n}で開く": "Open in pane {n}", "お気に入りから削除": "Remove from favorites",
+    "表示名を変更 (F2)": "Rename (F2)", "お気に入りの表示名": "Favorite name",
+    "表示名 (空欄でフォルダ名に戻す):": "Name (leave empty to use the folder name):",
     # ダイアログ
     "名前の変更": "Rename", "新しい名前:": "New name:", "新規フォルダ": "New folder", "フォルダ名:": "Folder name:",
     "失敗": "Failed", "エラー": "Error", "できません": "Not allowed",
@@ -1710,6 +1712,10 @@ class App(tk.Tk):
         self.favorites = []
         cfg = self.load_config()
         self.favorites = [p for p in cfg.get("favorites", []) if isinstance(p, str)]
+        # お気に入りの表示名 {フォルダのパス: 表示名}。フォルダ自体の名前は変えない
+        fn = cfg.get("fav_names", {})
+        self.fav_names = {k: v for k, v in fn.items() if isinstance(k, str) and isinstance(v, str) and v.strip()} \
+            if isinstance(fn, dict) else {}
         self.n_panes = min(max(int(cfg.get("panes", 2)), 1), MAX_PANES)
         # 画面1〜4が最後に開いていたフォルダ (終了時に保存し、次回の起動で使う)
         lp = cfg.get("paths", [])
@@ -1892,6 +1898,7 @@ class App(tk.Tk):
         try:
             data = {
                 "favorites": self.favorites,
+                "fav_names": {p: n for p, n in self.fav_names.items() if p in self.favorites},
                 "panes": self.n_panes,
                 "paths": self._current_last_paths(),
                 "settings": self.settings,
@@ -1951,6 +1958,7 @@ class App(tk.Tk):
         self.fav_list.bind("<Return>", self.on_fav_open)
         self.fav_list.bind("<Button-3>", self.on_fav_context)
         self.fav_list.bind("<Delete>", lambda e: self.remove_favorite())
+        self.fav_list.bind("<F2>", self.rename_favorite)
         fb = ttk.Frame(side, style="Side.TFrame")
         fb.pack(fill="x", pady=(6, 0))
         ttk.Button(fb, text=_("＋ 追加"), style="Side.TButton",
@@ -2080,8 +2088,31 @@ class App(tk.Tk):
     def refresh_fav_list(self):
         self.fav_list.delete(0, "end")
         for p in self.favorites:
-            name = os.path.basename(p.rstrip("\\/")) or p
-            self.fav_list.insert("end", f"  {name}")
+            self.fav_list.insert("end", f"  {self.fav_display_name(p)}")
+
+    def fav_display_name(self, path):
+        return self.fav_names.get(path) or os.path.basename(path.rstrip("\\/")) or path
+
+    def rename_favorite(self, _e=None):
+        sel = self.fav_list.curselection()
+        if not sel:
+            return "break"
+        i = sel[0]
+        path = self.favorites[i]
+        new = simpledialog.askstring(_("お気に入りの表示名"), _("表示名 (空欄でフォルダ名に戻す):"),
+                                     initialvalue=self.fav_display_name(path), parent=self)
+        if new is None:          # キャンセル
+            return "break"
+        new = new.strip()
+        folder_name = os.path.basename(path.rstrip("\\/")) or path
+        if new and new != folder_name:
+            self.fav_names[path] = new
+        else:
+            self.fav_names.pop(path, None)
+        self.refresh_fav_list()
+        self.fav_list.selection_set(i)
+        self.save_config()
+        return "break"
 
     def add_favorite(self, path):
         if path and os.path.isdir(path) and path not in self.favorites:
@@ -2093,6 +2124,7 @@ class App(tk.Tk):
     def remove_favorite(self):
         sel = self.fav_list.curselection()
         if sel:
+            self.fav_names.pop(self.favorites[sel[0]], None)
             del self.favorites[sel[0]]
             self.refresh_fav_list()
             self.save_config()
@@ -2123,6 +2155,7 @@ class App(tk.Tk):
         for n, p in enumerate(self.panes, 1):
             m.add_command(label=_("画面{n}で開く").format(n=n), command=lambda p=p, i=i: p.go(self.favorites[i]))
         m.add_separator()
+        m.add_command(label=_("表示名を変更 (F2)"), command=self.rename_favorite)
         m.add_command(label=_("お気に入りから削除"), command=self.remove_favorite)
         m.tk_popup(e.x_root, e.y_root)
 
