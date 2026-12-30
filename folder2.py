@@ -232,7 +232,7 @@ try:  # 画像プレビュー用 (任意)。無ければ PNG/GIF のみプレビ
 except Exception:  # noqa: BLE001
     HAS_PIL = False
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 
 
 def _app_data_dir():
@@ -302,7 +302,7 @@ EN = {
     "空欄の場合は前回終了時のフォルダ (無ければ {home}) を開きます":
         "If empty, the folder open at last exit is used (or {home})",
     "画面{n}": "Pane {n}", "画面{n}で開くフォルダ": "Folder for pane {n}",
-    "参照…": "Browse…", "今のフォルダ": "Current", "フォルダが見つかりません": "Folder not found",
+    "参照…": "Browse…", "今のフォルダ": "Current", "画面{n}はまだフォルダを開いたことがありません": "Pane {n} has not opened a folder yet", "フォルダが見つかりません": "Folder not found",
     "次のフォルダが見つかりません:\n": "These folders were not found:\n",
     "\n\n見つからない場合は前回終了時のフォルダ (無ければユーザーフォルダ) を開きます。このまま保存しますか？":
         "\n\nThe folder open at last exit (or your user folder) will be used instead. Save anyway?",
@@ -2637,9 +2637,15 @@ class App(tk.Tk):
                 if d:
                     v.set(os.path.normpath(d))
 
-            def use_current(v=v):
-                if self.active:
-                    v.set(self.active.path)
+            def use_current(v=v, i=i):
+                # その行の画面 (画面1なら画面1) で今開いているフォルダを入れる。
+                # 画面数を減らして閉じている画面は、最後に開いていたフォルダを入れる
+                path = self.panes[i].path if i < len(self.panes) else self._current_last_paths()[i]
+                if path:
+                    v.set(path)
+                else:
+                    messagebox.showinfo(_("今のフォルダ"), _("画面{n}はまだフォルダを開いたことがありません").format(n=i + 1),
+                                        parent=win)
 
             ttk.Button(rowf, text=_("参照…"), style="Outline.TButton", command=browse).pack(side="left")
             ttk.Button(rowf, text=_("今のフォルダ"), command=use_current).pack(side="left", padx=2)
