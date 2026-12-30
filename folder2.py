@@ -232,7 +232,7 @@ try:  # 画像プレビュー用 (任意)。無ければ PNG/GIF のみプレビ
 except Exception:  # noqa: BLE001
     HAS_PIL = False
 
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.1.3"
 
 
 def _app_data_dir():
